@@ -1,0 +1,4 @@
+interface:
+  display_name: "Semantic HTML + BEM"
+  short_description: "Semantic HTML5 and modern CSS with strict BEM naming"
+  default_prompt: "Implement semantic, accessible, responsive HTML/CSS using strict BEM naming."
