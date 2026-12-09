@@ -52,6 +52,9 @@
 - JS подключается в `<head>` через `asset('assets/js/main.js')` с `type="module"`: такой скрипт
   выполняется отложенно, после разбора документа, поэтому `defer` не нужен
 - Пути к `assets/build/` и исходным `main.css` / `main.js` в разметке напрямую не пишем
+- Публичные страницы дополнительно выводят `canonical`, Open Graph, JSON-LD, фавиконку,
+  манифест веб-приложения и при необходимости `noindex` — полный `<head>` и правила
+  в [seo.md](seo.md). Страницы админки — `noindex` всегда, без манифеста ([admin.md](admin.md))
 
 ---
 
@@ -221,9 +224,10 @@
 ## Изображения
 
 ```html
-<!-- Контентное изображение ниже первого экрана -->
+<!-- Статичное изображение ниже первого экрана: WebP 1x + @2x для retina -->
 <img
-    src="/assets/img/photo.jpg"
+    src="/assets/img/about/roastery.webp"
+    srcset="/assets/img/about/roastery.webp 1x, /assets/img/about/roastery@2x.webp 2x"
     alt="Что изображено и зачем это здесь"
     width="800"
     height="600"
@@ -234,17 +238,15 @@
 <!-- Декоративное изображение — только пустой alt -->
 <img src="/assets/img/divider.svg" alt="" width="120" height="8">
 
-<!-- Статическое изображение первого экрана: современный формат с запасным вариантом -->
-<picture>
-    <source srcset="/assets/img/hero.webp" type="image/webp">
-    <img
-        src="/assets/img/hero.jpg"
-        alt="Описание изображения"
-        width="1440"
-        height="600"
-        fetchpriority="high"
-    >
-</picture>
+<!-- Главное изображение первого экрана: без lazy, с высоким приоритетом -->
+<img
+    src="/assets/img/hero.webp"
+    srcset="/assets/img/hero.webp 1x, /assets/img/hero@2x.webp 2x"
+    alt="Описание изображения"
+    width="720"
+    height="540"
+    fetchpriority="high"
+>
 
 <!-- Декоративная SVG-иконка из спрайта -->
 <svg class="icon" aria-hidden="true" focusable="false" width="24" height="24">
@@ -258,7 +260,11 @@
 - Атрибуты `width` и `height` обязательны, чтобы не было сдвига макета (CLS)
 - `loading="lazy"` — для изображений ниже первого экрана
 - Главное изображение первого экрана не лениво грузится: без `loading="lazy"`, с `fetchpriority="high"`
-- `<picture>` — для современных форматов (WebP) с запасным вариантом, только для статических ассетов
+- Статичная растровая графика — WebP, всегда с retina: `src` на 1x + `srcset="name.webp 1x, name@2x.webp 2x"`;
+  `width`/`height` — размер 1x. Реестр и брифы картинок — [docs/design/images.md](../design/images.md)
+- `<picture>` — только для арт-дирекшна (другой кадр на мобильных), не для запасного формата:
+  WebP поддерживают все актуальные браузеры
+- Превью ссылки `og:image` — JPG 1200×630 ([seo.md](seo.md))
 - Загруженные изображения выводятся только через `templates/components/responsive-image.tpl`:
   WebP-версии 1x/2x в `srcset` с дескрипторами ширины (`400w, 800w`) и `sizes`,
   без запасного варианта в `<picture>` (см. `docs/modules/images.md`)
