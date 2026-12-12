@@ -226,7 +226,9 @@ cd dist && zip -qr -X ../site-dist-$(date +%F).zip . -x '.DS_Store' '*/.DS_Store
 ## Как публиковать
 
 1. На сервере: PHP 8+ с PDO SQLite и GD; `config/local.php` с `site_url`, `noindex`,
-   `env => 'prod'`; папки `data/` и `uploads/` доступны PHP на запись.
+   `env => 'prod'` и своим `form_shield.secret` (новый, не локальный —
+   [form-shield.md](../modules/form-shield.md)); папки `data/`, `data/logs/` и `uploads/`
+   доступны PHP на запись.
 2. Локально: `php bin/build-dist.php` — без ошибок; предупреждения разобраны.
 3. Открыть копию из `dist/` локально: главная, все блоки, формы, вход в админку,
    сохранение в админке; в консоли нет ошибок и 404.
@@ -237,6 +239,9 @@ cd dist && zip -qr -X ../site-dist-$(date +%F).zip . -x '.DS_Store' '*/.DS_Store
 7. Проверить на сервере:
    - главная открывается, CSS и JS идут с `?v=`, в Network нужный `Cache-Control`;
    - заявка с формы доходит до админки и до уведомления;
+   - защита форм в режиме `block`: POST на адрес формы без токена (`curl`, п. 3 «Как проверить
+     локально» в [form-shield.md](../modules/form-shield.md)) получает тихий отказ и не создаёт заявку;
+     `/data/logs/form-shield.log` — 403/404;
    - `/admin` без входа не открывается, в ответе `X-Robots-Tag: noindex`;
    - `/config/app.php`, `/data/`, `/templates/` — 403/404;
    - `/robots.txt`, `/sitemap.xml`, `/llms.txt` — с боевым доменом (или `Disallow: /`
@@ -258,4 +263,6 @@ cd dist && zip -qr -X ../site-dist-$(date +%F).zip . -x '.DS_Store' '*/.DS_Store
 - [ ] `robots.txt`, `sitemap.xml`, `llms.txt`, `llms-full.txt` отдаются с боевым доменом
       (или сайт осознанно закрыт `noindex`)
 - [ ] База и загрузки на сервере не перезаписаны; перед миграциями сделана копия базы
+- [ ] На сервере задан свой `form_shield.secret`, режим защиты форм — `block`, тихий отказ
+      проверен запросом без токена
 - [ ] Чек-лист «Как публиковать», п. 7–8, пройден на сервере

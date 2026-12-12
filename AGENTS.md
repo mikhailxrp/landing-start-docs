@@ -90,6 +90,7 @@
 | [docs/specs/theming.md](docs/specs/theming.md) | Тёмная тема, `.dark-mode`, тёмные секции |
 | [docs/specs/js.md](docs/specs/js.md) | Любой JS, модули, формы, fetch, уведомления, сборка `main.js` |
 | [docs/specs/admin.md](docs/specs/admin.md) | Админка: вход, доступ, разделы, формы, заявки |
+| [docs/modules/form-shield.md](docs/modules/form-shield.md) | Любая публичная форма (заявка, калькулятор, подписка): защита от ботов — ловушка, подписанный токен, таймер, источник, лимит частоты |
 | [docs/specs/seo.md](docs/specs/seo.md) | `<head>` публичных страниц, Open Graph, JSON-LD, `noindex`, `robots.txt`, `sitemap.xml`, `llms.txt` |
 | [docs/specs/deploy.md](docs/specs/deploy.md) | Публикация: сборка `dist/`, отбор графики, кеширование, `.htaccess`, база и загрузки на сервере |
 
@@ -138,7 +139,7 @@
 
 | Скилл | Когда нужен |
 |-------|-------------|
-| `security-audit` | Аудит безопасности кода (`/security-audit [путь]`, `$security-audit`): XSS, SQLi, CSRF, доступ, загрузки, сессии, заголовки, секреты; отчёт `security-audit-ДД-ММ-ГГГГ.md` и исправления по выбору. Имеет смысл после `/scaffold`, когда появился код, и перед `/deploy` |
+| `security-audit` | Аудит безопасности кода (`/security-audit [путь]`, `$security-audit`): XSS, SQLi, CSRF, доступ, загрузки, сессии, заголовки, секреты, защита форм от ботов; отчёт `security-audit-ДД-ММ-ГГГГ.md` и исправления по выбору. Имеет смысл после `/scaffold`, когда появился код, и перед `/deploy` |
 
 ## Смыслы, структура и тексты лендинга — [docs/product/specs.md](docs/product/specs.md)
 
@@ -188,6 +189,10 @@
 - Вывод в шаблонах — через `e()`, ассеты — через `asset()`. POST-формы — с CSRF-токеном.
 - JSON для `fetch`: 200 `{ success: true, data }`, 422 `{ success: false, errors }`.
 - Загрузки: проверка размера, типа и расширения; санитизация имён; обработка — в сервисах.
+- Публичные POST-формы защищены от ботов по [docs/modules/form-shield.md](docs/modules/form-shield.md):
+  компонент `form-shield.tpl` в форме, `getFormShieldVerdict()` — первая проверка контроллера,
+  до CSRF и валидации; бот получает тихий отказ. Логику и порядок проверок не менять без
+  решения пользователя, капчу не добавлять. Секрет — только в `config/local.php`.
 - Схема БД — только миграциями (`database/migrations/`). Настройки сервера — `config/local.php`
   (не в git). `Cache-Control` и `X-Robots-Tag` — централизованно.
 
@@ -210,6 +215,9 @@
 - `<img>`: всегда `alt`, `width`, `height`; статичная растровая графика — WebP с retina:
   `src` на 1x + `srcset="name.webp 1x, name@2x.webp 2x"`; загруженные картинки — только через
   `templates/components/responsive-image.tpl` (версии 1x/2x).
+- Скрытое поле-ловушку в публичных формах выводит только `templates/components/form-shield.tpl`
+  ([form-shield.md](docs/modules/form-shield.md)); это единственное исключение из правил про
+  `aria-hidden` и `autocomplete`.
 - `<button>` — для действий, `<a href>` — для навигации. `target="_blank"` только с `rel="noopener noreferrer"`.
 - `<strong>`/`<em>` вместо `<b>`/`<i>`. Модальные окна — `<dialog>` + `showModal()`, FAQ — `<details>`.
 - Без inline-стилей и inline-JS. JS-хуки — `data-*` или `js-*`, не классы оформления. ID не для стилей.
@@ -251,6 +259,8 @@
 - Классы состояния — `is-*`; показ/скрытие — атрибутом `hidden`.
 - Уведомления — только через `notify.js`; `alert/confirm/prompt` запрещены. Ошибки не глушить.
 - Клиентская валидация — только UX, настоящая — в PHP.
+- Публичная форма перед `fetch` обновляет устаревший токен защиты: `ensureFreshFormToken()`
+  из `modules/form-shield.js` ([form-shield.md](docs/modules/form-shield.md)).
 - Ограничения сборщика на синтаксис `import`/`export` — см. раздел «Сборка» в js.md
   (нельзя `export default`, `import * as`, `import()` с переменной и др.).
 
@@ -298,6 +308,7 @@
 | Документ | Что описывает |
 |----------|---------------|
 | [docs/modules/web-app.md](docs/modules/web-app.md) | Веб-приложение: манифест и иконки для «На экран Домой» |
+| [docs/modules/form-shield.md](docs/modules/form-shield.md) | Защита публичных форм от ботов: ловушка, подписанный токен и таймер, проверка источника, лимит частоты, тихий отказ |
 | [docs/design/og-image/README.md](docs/design/og-image/README.md) | Картинка превью ссылки `og:image` 1200×630: шаблон и `bin/build-og-image.php` |
 
 ### Интеграции (`docs/integrations/`)
